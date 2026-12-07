@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="8.0.0" />
     <ProjectReference Include="..\Core\DeskDot.Core.csproj" />
   </ItemGroup>
