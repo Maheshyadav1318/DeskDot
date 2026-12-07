@@ -1,13 +1,12 @@
 name: Feature request
-description: Suggest a capability for the dashboard
+description: Suggest a capability or refinement for DeskDot
 labels: [enhancement]
 body:
   - type: textarea
     id: problem
     attributes:
       label: What problem does this solve?
-      description: Describe the situation where DeskDot gets in your way or falls short.
-      placeholder: I keep DeskDot open next to my editor, but the notes card only shows the latest note.
+      description: Describe the workflow gap or friction you encountered.
     validations:
       required: true
 
@@ -15,31 +14,24 @@ body:
     id: proposal
     attributes:
       label: Proposed behaviour
-      description: What should DeskDot do instead? Sketches or mock-ups welcome.
+      description: Describe how DeskDot should behave.
     validations:
       required: true
-
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives considered
-      placeholder: A separate window instead, or a compact mode for the whole page.
 
   - type: dropdown
     id: area
     attributes:
       label: Area
       options:
-        - Window behaviour
-        - Focus timer
-        - Weather
-        - Clipboard
-        - Notes
-        - Screen time
-        - Agenda / up next
-        - System stats
-        - Setup, modules and hotkeys
-        - Packaging / installer
+        - Core overlay / notch UX
+        - System telemetry
+        - Clock / Timers / Calendar
+        - Weather / Converters
+        - Clipboard history
+        - Notes / File Shelf / Links
+        - Media / Screen time
+        - Live Activities / Settings
+        - Installer / Packaging
         - Other
     validations:
       required: true
@@ -49,7 +41,5 @@ body:
     attributes:
       label: Scope check
       options:
-        - label: This keeps DeskDot dependency-free (no new NuGet packages)
+        - label: Keeps DeskDot zero-install and dependency-free (no background services or native drivers)
           required: false
-        - label: I checked docs/ROADMAP.md and this is not already planned
-          required: true

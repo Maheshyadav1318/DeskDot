@@ -2,31 +2,21 @@
 
 ## What does this change?
 
-<!-- One or two sentences. What behaviour is different after this PR? -->
+<!-- One or two sentences describing the behavior change. -->
 
 ## Why?
 
-<!-- The problem. Link the issue: Fixes #123 -->
+<!-- Context and issue link if applicable. -->
 
 ## How was it verified?
 
-- [ ] `dotnet test tests/DeskDot.Tests/DeskDot.Tests.csproj` passes
-- [ ] `dotnet build DeskDot.sln -c Release -p:Platform=x64 -warnaserror` is clean
-- [ ] Walked the relevant checks in `docs/TESTING.md` on Windows
-
-<!-- Paste anything useful: new test names, screenshots of the dashboard, crash-log excerpts. -->
-
-## Type
-
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Refactor / cleanup (no behaviour change)
-- [ ] Docs / packaging / CI
+- [ ] `dotnet build DeskDot.sln -c Release` succeeds with `0` warnings
+- [ ] `dotnet test tests/Core.Tests/DeskDot.Core.Tests.csproj -c Release` passes
+- [ ] Checked relevant items in `docs/TESTING.md` on Windows
 
 ## Checklist
 
-- [ ] New logic lives in `src/DeskDot/Core` and has unit tests
-- [ ] No new NuGet packages (or this was discussed in an issue first)
-- [ ] No exceptions can escape Win32 call sites; failures degrade gracefully
-- [ ] Win32/GDI handles created by this change are disposed
-- [ ] XAML styles/brushes stay in `Themes/` (no hard-coded colours in views)
+- [ ] Pure logic stays in `src/Core` with unit tests in `tests/Core.Tests`
+- [ ] Zero new external dependencies unless justified in `docs/ARCHITECTURE.md`
+- [ ] No fake/mock metrics displayed in production UI
+- [ ] Failures degrade gracefully without crashing the WPF dispatcher

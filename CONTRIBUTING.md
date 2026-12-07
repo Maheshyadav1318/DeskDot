@@ -1,75 +1,66 @@
 # Contributing to DeskDot
 
-Thanks for taking the time to contribute. DeskDot is a small, dependency-light Windows app:
-please keep pull requests focused and avoid adding NuGet packages without discussing it first.
+Thanks for taking the time to contribute. DeskDot is a native, dependency-light Windows 10/11
+application (`net8.0-windows10.0.19041.0`): please keep pull requests focused and avoid adding
+external NuGet packages without discussing it first.
 
 ## Getting set up
 
 ```powershell
 git clone https://github.com/Maheshyadav1318/DeskDot.git
 cd DeskDot
-dotnet build DeskDot.sln -c Debug -p:Platform=x64
-dotnet run --project src/DeskDot/DeskDot.csproj
+dotnet restore DeskDot.sln
+dotnet build DeskDot.sln -c Release --no-restore
+dotnet run --project src/App/DeskDot.App.csproj
 ```
 
-Requirements: Windows 10 1809+, .NET 8 SDK. Visual Studio 2022 (17.9+) is optional but
-convenient for XAML.
+Requirements: Windows 10 (build 18362+) or Windows 11, and **.NET 8 SDK (`8.0.x`)**.
 
-## Running the tests
+## Running tests & building releases
 
 ```powershell
-dotnet test tests/DeskDot.Tests/DeskDot.Tests.csproj
+dotnet test tests/Core.Tests/DeskDot.Core.Tests.csproj -c Release
+.\scripts\build.ps1
 ```
 
-The test project targets plain `net8.0` and only covers the platform-neutral logic in
-`src/DeskDot/Core` plus the two file-based services, so it runs on Windows, Linux and macOS.
-**New logic belongs in `Core` with tests.** Anything touching WPF or Win32 lives in
-`Services`/`ViewModels` and is verified by hand using [docs/TESTING.md](docs/TESTING.md).
+`scripts\build.ps1` runs restore, zero-warning `Release` compilation, unit tests, NuGet
+vulnerability checks, single-file portable packaging (`dist\DeskDot-v3.0.0-win-x64.exe`),
+and the standalone Setup Wizard (`dist\DeskDot-Setup-v3.0.0-win-x64.exe`).
 
 ## Code layout
 
 | Path | Purpose | Tests |
 | --- | --- | --- |
-| `src/DeskDot/Core` | Pure logic (agenda parsing, hotkey gestures, focus clock, weather codes, clipboard rules, screen-time maths, formatting) | Required |
-| `src/DeskDot/Models` | Records and settings | Covered where pure |
-| `src/DeskDot/Services` | Win32/WPF services (stats, hotkeys, tray, weather, clipboard, screen time, notes) | Manual |
-| `src/DeskDot/ViewModels` | `DashboardViewModel` — the single binding surface | Manual |
-| `src/DeskDot/Views`, `Themes` | XAML surfaces (`Light.xaml`, `DashboardControls.xaml`) | Manual |
+| `src/Core` | Pure business logic, telemetry coordinator, DPAPI crypto, HTTP feeds, logger, storage | Required |
+| `src/Platform` | Hand-written `[LibraryImport]` Win32 interop, WinRT media/device monitors, startup/mutex | Smoke & integration |
+| `src/App` | WPF notch overlay (`OverlayWindow`), tray icon, themes, 7-tab Settings | Manual & `docs/TESTING.md` |
+| `src/Setup` | Self-contained Windows Setup Wizard, COM shortcuts, uninstaller | Unit tested (`InstallEngineTests`) |
+| `tests/Core.Tests` | xUnit test suite | Run in CI |
 
 ## Coding conventions
 
-- Nullable reference types are **on**; implicit usings are **off** (WinForms globals would
-  clash with WPF types such as `Application`, `KeyEventArgs`, `Color`). Add explicit usings.
-- Every service must degrade gracefully: a failure (no tray, no hotkey, unreadable settings)
-  must never stop the dashboard from starting. Never let an exception escape a Win32 call site.
-- Dispose Win32/GDI handles you create; do not dispose shared system handles.
-- XAML: keep styles and brushes in `Themes/`; avoid hard-coded colours in views.
-- Privacy-relevant features are **opt-in by default** and must be documented in `SECURITY.md`
-  the same day they land.
-- No new NuGet packages without prior discussion in an issue.
+- Nullable reference types, `TreatWarningsAsErrors`, and `EnforceCodeStyleInBuild` are **on**.
+- Hand-written `[LibraryImport]` only in `src/Platform`; never pull in kernel drivers, services,
+  or webviews.
+- Every hardware/OS monitor must degrade cleanly to `Unavailable` without crashing the UI thread.
+- Privacy-relevant behavior must stay offline/opt-in by default and be reflected in
+  [docs/PRIVACY.md](docs/PRIVACY.md) and [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Before opening a pull request
 
-1. `dotnet test tests/DeskDot.Tests/DeskDot.Tests.csproj` passes.
-2. `dotnet build DeskDot.sln -c Release -p:Platform=x64 -warnaserror` is clean
-   (CI enforces warnings-as-errors).
-3. You have walked the relevant parts of `docs/TESTING.md` on a real Windows machine.
-4. The PR description says what changed, why, and how you verified it.
-
-## Commit messages
-
-Short imperative subject line (`Fix: settings could never be saved`), then a body explaining
-the cause and the fix. Reference the behaviour, not the file list.
+1. `dotnet build DeskDot.sln -c Release` compiles with `0` warnings.
+2. `dotnet test tests/Core.Tests/DeskDot.Core.Tests.csproj -c Release` passes.
+3. Relevant manual checks in [docs/TESTING.md](docs/TESTING.md) pass on Windows.
 
 ## Reporting bugs
 
-Use the bug template. Please include your Windows build (`winver`), DeskDot version, display
-setup (scale, number of monitors) and anything relevant from `%APPDATA%\DeskDot\crash.log`.
+Use the bug template and include your Windows build (`winver`), DeskDot version, monitor DPI
+layout, and any non-sensitive diagnostic entries from `%LOCALAPPDATA%\DeskDot\logs\deskdot.log`.
 
 ## Security
 
-Please do not open a public issue for a security problem — see [SECURITY.md](SECURITY.md).
+Please do not open a public issue for a security vulnerability — see [docs/SECURITY.md](docs/SECURITY.md).
 
 ## License
 
-By contributing you agree that your contributions are licensed under the MIT License.
+By contributing you agree that your contributions are licensed under the MIT License ([LICENSE](LICENSE)).

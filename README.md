@@ -1,200 +1,66 @@
-<div align="center">
-
-<img src="src/DeskDot/Assets/app-icon.png" width="120" alt="DeskDot icon" />
-
 # DeskDot
 
-**A little space. A better day.**
-
-A calm daily dashboard for Windows 10 and Windows 11 — focus timer, live weather, clipboard
-history, quick notes, screen time, agenda and system stats, in one quiet window.
-
-[![Build](https://github.com/Maheshyadav1318/DeskDot/actions/workflows/build.yml/badge.svg)](https://github.com/Maheshyadav1318/DeskDot/actions/workflows/build.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-0a0a0c?style=flat)](LICENSE)
-[![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat)](https://dotnet.microsoft.com/download/dotnet/8.0)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4?style=flat)](#requirements)
-
-Designed &amp; Developed by **D.R.M.Y.** ✨
-
-</div>
-
-<p align="center">
-  <img src="docs/screenshots/dashboard.png" width="900" alt="The DeskDot dashboard: focus timer, weather, system stats, screen time, a reminder, clipboard, agenda, notes and the module strip" />
-</p>
+DeskDot is a zero-install, native WPF Dynamic Island / notch productivity overlay for **Windows 10 (build 18362+)** and **Windows 11**. It runs as a single portable executable for standard users without requiring a preinstalled .NET runtime, WebView2, browser engine, background Windows service, or administrator rights.
 
 ---
 
-## ⬇️ Install
+## Key Capabilities
 
-Grab the latest build from **[Releases](https://github.com/Maheshyadav1318/DeskDot/releases)**.
-
-| Asset | What it is |
-| --- | --- |
-| `DeskDot-2.0.0-setup.exe` | Per-user installer — **no admin prompt**, Start-menu entries, optional launch-at-sign-in and desktop shortcut |
-| `DeskDot-win-x64.zip` | Portable x64 build, self-contained (no .NET install needed) — unzip and run `DeskDot.exe` |
-| `DeskDot-win-arm64.zip` | Portable build for Windows on ARM |
-
-Three clicks: run the installer → choose whether DeskDot starts with Windows → **Install**.
-It lands in `%LOCALAPPDATA%\Programs\DeskDot` for your user only, with no driver and no
-service. To remove it, use *Apps & features* like any other app; your settings and notes stay
-in `%APPDATA%\DeskDot` unless you delete them.
-
-> Binaries are produced by CI from this repository and are **not code-signed**, so SmartScreen
-> may warn on first run — see [SECURITY.md](SECURITY.md#binary-provenance). Prefer building
-> from source if you'd rather.
-
-### Requirements
-
-- Windows 10 1809 (build 17763) or newer, or Windows 11 — x64 or ARM64
-- Nothing else: the portable and installed builds are self-contained
-- Building from source needs the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- **Adaptive Notch Overlay (`M1`)**: Borderless transparent topmost window (`WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE`) anchored top-center on the chosen monitor with `PerMonitorV2` DPI awareness, custom concave-corner `PathGeometry`, hover-intent expand/collapse, configurable global hotkey (`Ctrl+Alt+Space`), `Esc` collapse, fullscreen auto-hide (`SHQueryUserNotificationState`), single-instance mutex, and system tray controls (`NotifyIcon`).
+- **Real-Time Telemetry Engine (`M2`)**: Event-driven OS monitoring for clipboard (`AddClipboardFormatListener` on `HWND_MESSAGE`), foreground apps (`SetWinEventHook`), media (`GSMTC`), Bluetooth/USB devices (`DeviceWatcher`), screenshots (`FileSystemWatcher`), power/network/lock events, plus throttled CPU, RAM, disk activity, network throughput, and battery polling (`1 Hz` expanded, `0.2 Hz` collapsed, paused on lock/suspend/hidden).
+- **13 Toggleable & Reorderable Modules (`M3–M5`)**:
+  1. **Home**: Live overview cards for Screen Time, System, Weather, Focus Timer, Latest Clipboard, and Pinned Note (disabled module cards hide automatically).
+  2. **System**: CPU, RAM, Disk activity + drive free space, Network DL/UL + adapter state, Battery, uptime, and 60-sample sparklines.
+  3. **Clock**: Analog & digital local clock plus `TimeZoneInfo` world clocks.
+  4. **Timers**: Focus/Pomodoro presets, persistent custom countdowns (`Stopwatch`-accurate with persisted UTC target times), and lap-capable stopwatch.
+  5. **Calendar**: Local reminders with due notifications and offline `.ics` (`VEVENT`) file import.
+  6. **Weather**: Open-Meteo geocoding & 5-day/hourly forecast from a user-entered town name only (no IP lookup or GPS), °C/°F toggle, and freshness/stale status.
+  7. **Clipboard History**: Per-item DPAPI-encrypted (`CurrentUser`) history for text, links, images, and file drops with search, filters, pinning, copy-back, external drag-out, exclusion flag enforcement, password-manager blocklist, retention cap/expiry, and clear-on-lock.
+  8. **Notes**: Quick local notes with interactive checklists and pin-to-Home support.
+  9. **File Shelf**: Drop-to-park file references across multiple named shelves (never copies or executes files), drag-out, and offline image format conversion (`PNG`, `JPEG`, `BMP`, `GIF`, `TIFF`) via WPF encoders.
+  10. **Converters**: Offline unit conversion (`Length`, `Mass`, `Temperature`, `Data Storage`, `Speed`, `Time`) + daily cached ECB currency conversion via Frankfurter (`As of YYYY-MM-DD (ECB)`).
+  11. **Links**: Saved `http://`/`https://` bookmarks and quick web search with selectable engine chips.
+  12. **Media**: Active WinRT GSMTC playback metadata, album art, interpolated progress bar, and transport controls (`Previous`, `Play/Pause`, `Next`) + collapsed pill progress indicator.
+  13. **Screen Time**: Foreground process stem name and active duration only (never window titles or screenshots), with daily Top Apps and 7-day chart.
+- **Queued Live Activities (`M6`)**: 3-second FIFO notification toasts inside the pill, independently toggleable across all 6 event triggers.
+- **Settings (`M7`)**: General, Notch, Appearance (themes, outline, accent color), Modules (toggle + drag-to-reorder), Live Activities, Privacy (blocklist, retention, pause, clear data, outbound network table), and About.
 
 ---
 
-## ✨ What it does
+## Quick Start (Build & Release)
 
-Eight small modules on one page. Each one can be switched off in **Setup → Modules**.
-
-| | Module | What it shows |
-| --- | --- | --- |
-| ⏱️ | **Focus** | A 25-minute timer (15/20/25/30/45/50/60 to choose from) with Start, Pause and Reset, a thin progress ring and a quiet chime when it ends |
-| ⛅ | **Weather** | Current conditions, today's high/low, humidity and wind for your city — live from Open-Meteo, or a clearly-labelled placeholder if you stay offline |
-| 🖥️ | **System** | CPU, memory and battery, sampled every three seconds and **paused while the window is hidden** |
-| 📊 | **Screen time** *(opt-in)* | Today's total, how it compares with yesterday, a Mon–Sun bar chart and your top apps |
-| 🔔 | **Clock** | The time, the date and a greeting that fits the hour |
-| 📋 | **Clipboard** *(opt-in)* | The last text you copied, how long ago, and a browser for the last 25 entries — memory only, masked when it looks like a secret |
-| 📝 | **Notes** | One-line thoughts kept in a local JSON file, with the latest one pinned on the dashboard |
-| 🗓️ | **Agenda** | Your agenda from a plain text file, split into what's still ahead and what's already passed |
-
-Plus a **reminder** card that rotates through a few quiet lines, a **module manager** showing
-all eight, and two global hotkeys. The page reflows when a module is switched off, so what is
-left gets the room.
-
----
-
-## 🔒 Privacy, in plain language
-
-- **Offline by default.** DeskDot works fully with no internet. The single exception is the
-  weather card: DeskDot never guesses your location. The first request happens only after you
-  pick a city in Setup (one geocoding lookup, once), and then it refreshes from
-  **Open-Meteo** every 15 minutes — coordinates and units, nothing else. No account, no
-  telemetry, no analytics, no update check.
-- **Clipboard history and screen time are off until you switch them on**, and both are
-  explained in Setup → Privacy before you do. Clipboard history never leaves memory: it is
-  gone when DeskDot closes, and entries that look like passwords, tokens or card numbers are
-  masked.
-- **Screen time stays local.** DeskDot reads which app has focus to count minutes per app; it
-  never records window titles, keystrokes, screenshots or URLs.
-- **No elevation, ever.** No driver, no service, no admin prompt — the installer and the app
-  both run as you.
-
-Full detail, including exactly which URLs are contacted, is in [SECURITY.md](SECURITY.md).
-
----
-
-## ⌨️ Hotkeys
-
-| Action | Default | Change it |
-| --- | --- | --- |
-| Show / hide DeskDot | `Ctrl+Alt+D` | Setup → General |
-| Open Setup | `Ctrl+,` | Setup → General |
-
-Both can be set to a handful of sensible combinations. If a combination is already taken by
-another app, DeskDot falls back to its default and says so in Setup.
-
-### Command line
-
-| Switch | Effect |
-| --- | --- |
-| `--tray` / `--minimised` | Start hidden in the tray (used by the "start with Windows" shortcut) |
-| `--settings` | Open Setup instead of the dashboard |
-
----
-
-## ⚙️ Setup
-
-Everything lives in one small window, in four tabs:
-
-- **General** — the two hotkeys, focus length, always-on-top, start with Windows, start minimised.
-- **Modules** — one switch per module, so the page keeps only what you use.
-- **Weather** — type a city, pick it from the list, choose °C or °F. Coordinates are cached,
-  so the lookup happens once.
-- **Privacy** — the clipboard and screen-time switches, each with a paragraph on exactly what
-  is stored and where, plus the buttons to clear the history that exists.
-
-### Files it keeps
-
-| Path | Contents |
-| --- | --- |
-| `%APPDATA%\DeskDot\settings.json` | Your preferences, module choices and window position |
-| `%APPDATA%\DeskDot\screentime.json` | Per-app screen-time totals, only if you enable screen time |
-| `%APPDATA%\DeskDot\notes.json` | Notes |
-| `%APPDATA%\DeskDot\agenda.txt` | Agenda — one `HH:mm Title` per line, edit it in Notepad ([sample](docs/agenda.sample.txt)) |
-| `%APPDATA%\DeskDot\crash.log` | Written only if something goes wrong |
-
-A sample of the settings file is in [docs/settings.sample.json](docs/settings.sample.json).
-
----
-
-## 🛠️ Build from source
+Prerequisites to build from source: **.NET 8 SDK** (`8.0.x`) on Windows.
 
 ```powershell
-git clone https://github.com/Maheshyadav1318/DeskDot.git
-cd DeskDot
-
-dotnet build DeskDot.sln -c Release        # compile
-dotnet test  tests/DeskDot.Tests           # 166 tests — run these on Windows;
-                                           # Core/ itself is portable
-dotnet run   --project src/DeskDot         # launch the dashboard
+# Run full restore, Release build (0 warnings), unit tests, vulnerability audit,
+# single-file self-contained publish, and SHA-256 generation:
+.\scripts\build.ps1
 ```
 
-One script does the whole release if you have [Inno Setup 6](https://jrsoftware.org/isinfo.php):
+Outputs are written to:
+- `dist\DeskDot-v3.0.0-win-x64.exe` (self-contained portable executable)
+- `dist\DeskDot-v3.0.0-win-x64.exe.sha256`
+- `dist\DeskDot-Setup-v3.0.0-win-x64.exe` (self-contained per-user Windows Setup Wizard & Uninstaller — no admin rights or `.NET` install required)
+- `dist\DeskDot-Setup-v3.0.0-win-x64.exe.sha256`
+
+### Installation Options for End Users
+1. **Standard Windows Installer (Recommended)**: Run `DeskDot-Setup-v3.0.0-win-x64.exe`. Installs per-user under `%LOCALAPPDATA%\Programs\DeskDot\`, adds Start Menu and optional Desktop shortcuts, optionally enables Windows sign-in startup, and registers in Windows **Settings -> Installed apps** (`DeskDot-Uninstall.exe`). Supports unattended deployment with `/S` (or `--silent`, plus `--install-dir <path>`, `--no-desktop`, `--startup`, `--launch`, and `--uninstall --purge-data`).
+2. **Portable Zero-Install Binary**: Run `DeskDot-v3.0.0-win-x64.exe` directly from any folder with zero installation steps. Launching DeskDot while it is already running smoothly reveals and expands the overlay (or opens Settings with `--settings`).
+
+To include an optional `win-arm64` build:
 
 ```powershell
-pwsh scripts/build.ps1                      # publish x64 + arm64, zip, build the installer
-pwsh scripts/build.ps1 -SkipInstaller       # just the portable zips
+.\scripts\build.ps1 -IncludeArm64
 ```
-
-### Layout
-
-```
-src/DeskDot/
-  Core/          pure, unit-tested logic (time parsing, weather codes, clipboard rules,
-                 power formatting, screen-time aggregation, hotkey gestures)
-  Models/        settings and dashboard view models
-  Services/      Win32 + file I/O: hotkeys, tray, weather, clipboard, screen time, notes
-  ViewModels/    DashboardViewModel — the single binding surface
-  Views/         Setup, Notes and Clipboard windows
-  Themes/        Light.xaml (palette) and DashboardControls.xaml (pill/toggle/meter styles)
-  MainWindow.*   the dashboard
-tests/DeskDot.Tests/   166 xunit tests over Core/Models/Services
-installer/DeskDot.iss   Inno Setup script (per-user, no elevation)
-scripts/build.ps1      one-command release build
-tools/render-dashboard.py   regenerates docs/screenshots/dashboard.png from the palette
-                            and layout constants in MainWindow.xaml
-```
-
-`Core/` deliberately has no WPF or Win32 dependency, so most logic is testable without a
-desktop; CI runs the suite on an Ubuntu runner inside a Windows-targeting project. See [docs/TESTING.md](docs/TESTING.md) for what is
-covered and what needs a real desktop.
 
 ---
 
-## 🗺️ Roadmap
+## Documentation
 
-[ROADMAP.md](docs/ROADMAP.md) has what's next — per-window screen time, a compact mini mode,
-and a few refinements. v2.0 replaced the original Dynamic Island overlay with this dashboard;
-the island is not coming back, but the ideas it carried (glanceable focus, quiet stats) all
-live here.
-
-## 🤝 Contributing
-
-Bug reports and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[issue templates](.github/ISSUE_TEMPLATE). Please don't report security issues in public;
-use [SECURITY.md](SECURITY.md).
-
-## 📄 License
-
-[MIT](LICENSE) © D.R.M.Y.
-
-<div align="center"><sub>Made with a little space in mind.</sub></div>
+- [Architecture](docs/ARCHITECTURE.md)
+- [Privacy Policy & Network Inventory](docs/PRIVACY.md)
+- [Security Architecture](docs/SECURITY.md)
+- [Testing & Verification Guide](docs/TESTING.md)
+- [Changelog](docs/CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
+- [License (MIT)](LICENSE)

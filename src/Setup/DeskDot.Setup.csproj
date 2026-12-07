@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.18362.0</SupportedOSPlatformVersion>
+    <AssemblyName>DeskDot-Setup</AssemblyName>
+    <RootNamespace>DeskDot.Setup</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <StartupObject>DeskDot.Setup.Program</StartupObject>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationManifest>..\App\app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\App\Assets\DeskDot.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\App\Assets\DeskDot.ico" Link="Assets\DeskDot.ico" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(DeskDotPayloadPath)')">
+    <EmbeddedResource Include="$(DeskDotPayloadPath)" LogicalName="DeskDot.Payload.exe" />
+  </ItemGroup>
+</Project>

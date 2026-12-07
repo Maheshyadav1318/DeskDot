@@ -1,6 +1,5 @@
 version: 2
 updates:
-  # Keep the GitHub Actions used by CI current (they are the only supply-chain input).
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -9,9 +8,24 @@ updates:
       prefix: ci
     labels: [dependencies, ci]
 
-  # Test-only NuGet packages: the shipping app has no package references.
   - package-ecosystem: nuget
-    directory: /tests/DeskDot.Tests
+    directory: /src/Core
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: deps
+    labels: [dependencies]
+
+  - package-ecosystem: nuget
+    directory: /src/App
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: deps
+    labels: [dependencies]
+
+  - package-ecosystem: nuget
+    directory: /tests/Core.Tests
     schedule:
       interval: monthly
     commit-message:

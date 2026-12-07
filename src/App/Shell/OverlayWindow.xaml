@@ -1,0 +1,2084 @@
+<Window x:Class="DeskDot.App.Shell.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:DeskDot.App.Controls"
+        xmlns:modules="clr-namespace:DeskDot.Core.Modules;assembly=DeskDot.Core"
+        Title="DeskDot"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="{x:Null}"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        ResizeMode="NoResize"
+        SizeToContent="Manual"
+        SnapsToDevicePixels="True"
+        UseLayoutRounding="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI Variable, Segoe UI"
+        PreviewKeyDown="OnWindowPreviewKeyDown"
+        Width="{Binding HostCanvasWidth}"
+        Height="{Binding HostCanvasHeight}">
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    <controls:EqualityToBoolConverter x:Key="EqualityToBool" />
+    <controls:ImageBytesToThumbnailConverter x:Key="BytesToThumb" />
+
+    <Style x:Key="NotchIconButtonStyle" TargetType="Button">
+      <Setter Property="Width" Value="26" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource NotchTextSecondaryBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd"
+                    Background="{TemplateBinding Background}"
+                    CornerRadius="6">
+              <ContentPresenter HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource NotchHoverBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource NotchTextPrimaryBrush}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="NotchActionPillStyle" TargetType="Button">
+      <Setter Property="Background" Value="{DynamicResource NotchCardBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource NotchTextPrimaryBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource NotchOutlineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="6"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource NotchHoverBrush}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="NotchInputStyle" TargetType="TextBox">
+      <Setter Property="Background" Value="{DynamicResource NotchSurfaceBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource NotchTextPrimaryBrush}" />
+      <Setter Property="CaretBrush" Value="{DynamicResource NotchAccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource NotchOutlineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="6,3" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- 1. HOME MODULE -->
+    <DataTemplate DataType="{x:Type modules:HomeShellModule}">
+      <Grid Margin="0,2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="6" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="6" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Column 0: Now/System + Screen Time -->
+        <Grid Grid.Column="0">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="1.35*" />
+            <RowDefinition Height="6" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+
+          <Border Grid.Row="0"
+                  Background="{DynamicResource NotchCardBrush}"
+                  BorderBrush="{DynamicResource NotchOutlineBrush}"
+                  BorderThickness="1"
+                  CornerRadius="10"
+                  Padding="9,5">
+            <StackPanel VerticalAlignment="Center">
+              <DockPanel>
+                <TextBlock Text="{Binding LocalTimeText}"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource NotchTextPrimaryBrush}" />
+                <TextBlock Text="{Binding LocalDateText}"
+                           FontSize="9.5"
+                           Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                           VerticalAlignment="Bottom"
+                           HorizontalAlignment="Right"
+                           Margin="6,0,0,2"
+                           TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+              <StackPanel Visibility="{Binding IsSystemCardVisible, Converter={StaticResource BoolToVis}}"
+                          Margin="0,2,0,0">
+                <TextBlock Text="{Binding SystemSummaryText}"
+                           FontSize="9.5"
+                           FontWeight="Medium"
+                           Foreground="{DynamicResource NotchAccentBrush}"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding NetworkSummaryText}"
+                           FontSize="9.5"
+                           Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                           TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <TextBlock Text="{Binding WeatherSummaryText}"
+                         FontSize="9.5"
+                         Foreground="{DynamicResource NotchTextPrimaryBrush}"
+                         TextTrimming="CharacterEllipsis"
+                         Margin="0,2,0,0"
+                         Visibility="{Binding IsWeatherCardVisible, Converter={StaticResource BoolToVis}}" />
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Row="2"
+                  Background="{DynamicResource NotchCardBrush}"
+                  BorderBrush="{DynamicResource NotchOutlineBrush}"
+                  BorderThickness="1"
+                  CornerRadius="10"
+                  Padding="9,5"
+                  Visibility="{Binding IsScreenTimeCardVisible, Converter={StaticResource BoolToVis}}">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="SCREEN TIME"
+                         FontSize="8.5"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource NotchTextSecondaryBrush}" />
+              <TextBlock Text="{Binding ScreenTimeSummaryText}"
+                         FontSize="10"
+                         FontWeight="Medium"
+                         Foreground="{DynamicResource NotchTextPrimaryBrush}"
+                         TextTrimming="CharacterEllipsis"
+                         Margin="0,1,0,0" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <!-- Column 2: Focus Timer + Next Reminder -->
+        <Grid Grid.Column="2">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="6" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+
+          <Border Grid.Row="0"
+                  Background="{DynamicResource NotchCardBrush}"
+                  BorderBrush="{DynamicResource NotchOutlineBrush}"
+                  BorderThickness="1"
+                  CornerRadius="10"
+                  Padding="9,5"
+                  Visibility="{Binding IsTimersCardVisible, Converter={StaticResource BoolToVis}}">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="FOCUS TIMER"
+                         FontSize="8.5"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource NotchTextSecondaryBrush}" />
+              <TextBlock Text="{Binding FocusTimerSummaryText}"
+                         FontSize="11"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource NotchTextPrimaryBrush}"
+                         TextTrimming="CharacterEllipsis"
+                         Margin="0,2,0,0" />
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Row="2"
+                  Background="{DynamicResource NotchCardBrush}"
+                  BorderBrush="{DynamicResource NotchOutlineBrush}"
+                  BorderThickness="1"
+                  CornerRadius="10"
+                  Padding="9,5"
+                  Visibility="{Binding IsCalendarCardVisible, Converter={StaticResource BoolToVis}}">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="NEXT REMINDER"
+                         FontSize="8.5"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource NotchTextSecondaryBrush}" />
+              <TextBlock Text="{Binding NextReminderSummaryText}"
+                         FontSize="10.5"
+                         Foreground="{DynamicResource NotchTextPrimaryBrush}"
+                         TextTrimming="CharacterEllipsis"
+                         Margin="0,2,0,0" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <!-- Column 4: Pinned Note + Clipboard/Media -->
+        <Grid Grid.Column="4">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="6" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+
+          <Border Grid.Row="0"
+                  Background="{DynamicResource NotchCardBrush}"
+                  BorderBrush="{DynamicResource NotchOutlineBrush}"
+                  BorderThickness="1"
+                  CornerRadius="10"
+                  Padding="9,5"
+                  Visibility="{Binding IsNotesCardVisible, Converter={StaticResource BoolToVis}}">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="PINNED NOTE"
+                         FontSize="8.5"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource NotchTextSecondaryBrush}" />
+              <TextBlock Text="{Binding PinnedNoteTitleText}"
+                         FontSize="11"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource NotchTextPrimaryBrush}"
+                         TextTrimming="CharacterEllipsis"
+                         Margin="0,1,0,0" />
+              <TextBlock Text="{Binding PinnedNoteBodyText}"
+                         FontSize="9.5"
+                         Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                         TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Row="2"
+                  Background="{DynamicResource NotchCardBrush}"
+                  BorderBrush="{DynamicResource NotchOutlineBrush}"
+                  BorderThickness="1"
+                  CornerRadius="10"
+                  Padding="9,5">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding ClipboardSummaryText}"
+                         FontSize="10"
+                         Foreground="{DynamicResource NotchTextPrimaryBrush}"
+                         TextTrimming="CharacterEllipsis"
+                         Visibility="{Binding IsClipboardCardVisible, Converter={StaticResource BoolToVis}}" />
+              <TextBlock FontSize="9.5"
+                         Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                         TextTrimming="CharacterEllipsis"
+                         Margin="0,1,0,0">
+                <Run Text="{Binding ForegroundAppText, Mode=OneWay}" />
+                <Run Text=" · " />
+                <Run Text="{Binding MediaSummaryText, Mode=OneWay}" />
+              </TextBlock>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Grid>
+    </DataTemplate>
+
+    <!-- 2. SYSTEM MODULE -->
+    <DataTemplate DataType="{x:Type modules:SystemMonitorModule}">
+      <Grid Margin="0,2">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" />
+          <RowDefinition Height="6" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="8" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Row="0" Grid.Column="0" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,5">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="95" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+              <TextBlock Text="CPU" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextSecondaryBrush}" />
+              <TextBlock Text="{Binding CpuText}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+              <TextBlock FontSize="9.5" Foreground="{DynamicResource NotchTextSecondaryBrush}" TextTrimming="CharacterEllipsis">
+                <Run Text="Up: " />
+                <Run Text="{Binding UptimeText, Mode=OneWay}" />
+              </TextBlock>
+            </StackPanel>
+            <controls:SparklineControl Grid.Column="1" Height="32" VerticalAlignment="Center" Samples="{Binding CpuHistory}" FixedMaximum="100" StrokeBrush="{DynamicResource NotchAccentBrush}" />
+          </Grid>
+        </Border>
+
+        <Border Grid.Row="0" Grid.Column="2" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,5">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="95" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+              <TextBlock Text="MEMORY" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextSecondaryBrush}" />
+              <TextBlock Text="{Binding RamText}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding RamDetailText}" FontSize="9.5" Foreground="{DynamicResource NotchTextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <controls:SparklineControl Grid.Column="1" Height="32" VerticalAlignment="Center" Samples="{Binding RamHistory}" FixedMaximum="100" StrokeBrush="{DynamicResource NotchAccentBrush}" />
+          </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Grid.Column="0" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,5">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="95" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+              <TextBlock Text="DISK ACTIVITY" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextSecondaryBrush}" />
+              <TextBlock Text="{Binding DiskText}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+              <ItemsControl ItemsSource="{Binding Drives}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock FontSize="9.5" Foreground="{DynamicResource NotchTextSecondaryBrush}" Margin="0,0,6,0" ToolTip="{Binding SummaryText}">
+                      <Run Text="{Binding Name, Mode=OneWay}" />
+                      <Run Text=" " />
+                      <Run Text="{Binding SummaryText, Mode=OneWay}" />
+                    </TextBlock>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <controls:SparklineControl Grid.Column="1" Height="32" VerticalAlignment="Center" Samples="{Binding DiskHistory}" FixedMaximum="100" StrokeBrush="{DynamicResource NotchAccentBrush}" />
+          </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Grid.Column="2" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,5">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="95" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+              <TextBlock Text="NETWORK &amp; POWER" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextSecondaryBrush}" />
+              <TextBlock Text="{Binding NetworkSpeedText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding NetworkAdapterText}" FontSize="9.5" Foreground="{DynamicResource NotchTextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding BatteryText}" FontSize="9.5" Foreground="{DynamicResource NotchAccentBrush}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <controls:SparklineControl Grid.Column="1" Height="32" VerticalAlignment="Center" Samples="{Binding NetworkHistory}" AutoScale="True" StrokeBrush="{DynamicResource NotchAccentBrush}" />
+          </Grid>
+        </Border>
+      </Grid>
+    </DataTemplate>
+
+    <!-- 3. CLOCK MODULE -->
+    <DataTemplate DataType="{x:Type modules:ClockModule}">
+      <Grid Margin="0,2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="1.15*" />
+          <ColumnDefinition Width="8" />
+          <ColumnDefinition Width="1.6*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Analog + Digital Local Clock -->
+        <Border Grid.Column="0" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,7">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="74" />
+              <ColumnDefinition Width="10" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Canvas Grid.Column="0" Width="70" Height="70" VerticalAlignment="Center">
+              <Ellipse Width="70" Height="70" Fill="{DynamicResource NotchSurfaceBrush}" Stroke="{DynamicResource NotchOutlineBrush}" StrokeThickness="1.5" />
+              <Line X1="35" Y1="35" X2="35" Y2="16" Stroke="{DynamicResource NotchTextPrimaryBrush}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                <Line.RenderTransform>
+                  <RotateTransform CenterX="35" CenterY="35" Angle="{Binding HourAngle}" />
+                </Line.RenderTransform>
+              </Line>
+              <Line X1="35" Y1="35" X2="35" Y2="10" Stroke="{DynamicResource NotchTextPrimaryBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                <Line.RenderTransform>
+                  <RotateTransform CenterX="35" CenterY="35" Angle="{Binding MinuteAngle}" />
+                </Line.RenderTransform>
+              </Line>
+              <Line X1="35" Y1="38" X2="35" Y2="8" Stroke="{DynamicResource NotchAccentBrush}" StrokeThickness="1.0" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                <Line.RenderTransform>
+                  <RotateTransform CenterX="35" CenterY="35" Angle="{Binding SecondAngle}" />
+                </Line.RenderTransform>
+              </Line>
+              <Ellipse Canvas.Left="32.5" Canvas.Top="32.5" Width="5" Height="5" Fill="{DynamicResource NotchAccentBrush}" />
+            </Canvas>
+
+            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+              <TextBlock Text="{Binding DigitalTimeText}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextPrimaryBrush}" />
+              <TextBlock Text="{Binding DateText}" FontSize="10.5" Foreground="{DynamicResource NotchTextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding LocalZoneText}" FontSize="9.5" Foreground="{DynamicResource NotchAccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- World Clocks -->
+        <Border Grid.Column="2" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,6">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+              <Grid>
+                <TextBlock Text="No world clocks added — select a time zone below."
+                           FontSize="10.5"
+                           Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Center">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasWorldClocks}" Value="False">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+
+                <ItemsControl ItemsSource="{Binding WorldClocks}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Margin="0,1">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                          <TextBlock Text="{Binding Label}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource NotchTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding DetailText}" FontSize="9" Foreground="{DynamicResource NotchTextSecondaryBrush}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding TimeText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource NotchAccentBrush}" VerticalAlignment="Center" Margin="8,0" />
+                        <Button Grid.Column="2" Style="{StaticResource NotchIconButtonStyle}" Content="&#xE711;" ToolTip="Remove clock"
+                                Command="{Binding DataContext.ClockModule.RemoveWorldClockCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Grid>
+            </ScrollViewer>
+
+            <Grid Grid.Row="1" Margin="0,5,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <ComboBox Grid.Column="0"
+                        ItemsSource="{Binding AvailableTimeZones}"
+                        SelectedItem="{Binding SelectedTimeZoneToAdd}"
+                        DisplayMemberPath="DisplayName"
+                        FontSize="10.5"
+                        Margin="0,0,6,0" />
+              <Button Grid.Column="1" Content="+ Add" Style="{StaticResource NotchActionPillStyle}" Command="{Binding AddWorldClockCommand}" />
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+    </DataTemplate>
+
+    <!-- 4. TIMERS MODULE -->
+    <DataTemplate DataType="{x:Type modules:TimersModule}">
+      <Grid Margin="0,2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="1.4*" />
+          <ColumnDefinition Width="8" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Countdown & Focus Timers -->
+        <Border Grid.Column="0" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="9,6">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,4">
+              <Button Content="Focus 25m" Style="{StaticResource NotchActionPillStyle}" Command="{Binding StartFocus25Command}" Margin="0,0,4,0" />
+              <Button Content="Break 5m" Style="{StaticResource NotchActionPillStyle}" Command="{Binding StartBreak5Command}" Margin="0,0,4,0" />
+              <Button Content="Long 15m" Style="{StaticResource NotchActionPillStyle}" Command="{Binding StartLong15Command}" />
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+              <Grid>
+                <TextBlock Text="No timers yet — start a preset or add minutes below."
+                           FontSize="10.5"
+                           Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Center">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasTimers}" Value="False">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+
+                <ItemsControl ItemsSource="{Binding Timers}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Margin="0,2">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding Label}" FontSize="11" Foreground="{DynamicResource NotchTextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{Binding RemainingText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource NotchAccentBrush}" VerticalAlignment="Center" Margin="6,0" />
+                        <Button Grid.Column="2" Content="{Binding ToggleLabel}" Style="{StaticResource NotchActionPillStyle}"
+                                Command="{Binding DataContext.TimersModule.ToggleTimerCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}" Margin="0,0,3,0" />
+                        <Button Grid.Column="3" Style="{StaticResource NotchIconButtonStyle}" Content="&#xE72C;" ToolTip="Reset"
+                                Command="{Binding DataContext.TimersModule.ResetTimerCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}" />
+                        <Button Grid.Column="4" Style="{StaticResource NotchIconButtonStyle}" Content="&#xE74D;" ToolTip="Delete"
+                                Command="{Binding DataContext.TimersModule.RemoveTimerCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Grid>
+            </ScrollViewer>
+
+            <StackPanel Grid.Row="2" Margin="0,4,0,0">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="48" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0" Style="{StaticResource NotchInputStyle}" Text="{Binding CustomLabel, UpdateSourceTrigger=PropertyChanged}" ToolTip="Timer label" Margin="0,0,4,0" />
+                <TextBox Grid.Column="1" Style="{StaticResource NotchInputStyle}" Text="{Binding CustomMinutesText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Minutes" Margin="0,0,4,0" />
+                <Button Grid.Column="2" Content="Start" Style="{StaticResource NotchActionPillStyle}" Command="{Binding AddCustomTimerCommand}" />
+              </Grid>
+              <TextBlock Text="{Binding LastCompletedBanner}" FontSize="9.5" Foreground="{DynamicResource NotchAccentBrush}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- High-Precision Stopwatch -->
+        <Border Grid.Column="2" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="9,6">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="STOPWATCH" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextSecondaryBrush}" />
+            <StackPanel Grid.Row="1" Margin="0,2,0,4">
+              <TextBlock Text="{Binding StopwatchText}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextPrimaryBrush}" />
+              <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                <Button Content="{Binding StopwatchToggleText}" Style="{StaticResource NotchActionPillStyle}" Command="{Binding ToggleStopwatchCommand}" Margin="0,0,4,0" />
+                <Button Content="Lap" Style="{StaticResource NotchActionPillStyle}" Command="{Binding LapStopwatchCommand}" Margin="0,0,4,0" />
+                <Button Content="Reset" Style="{StaticResource NotchActionPillStyle}" Command="{Binding ResetStopwatchCommand}" />
+              </StackPanel>
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding StopwatchLaps}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding}" FontSize="9.5" Foreground="{DynamicResource NotchTextSecondaryBrush}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+      </Grid>
+    </DataTemplate>
+
+    <!-- 5. CALENDAR & REMINDERS MODULE -->
+    <DataTemplate DataType="{x:Type modules:CalendarModule}">
+      <Border Margin="0,2" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,6">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <Grid Grid.Row="0" Margin="0,0,0,5">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="68" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" Style="{StaticResource NotchInputStyle}" Text="{Binding NewTitle, UpdateSourceTrigger=PropertyChanged}" ToolTip="Reminder title" Margin="0,0,4,0" />
+            <TextBox Grid.Column="1" Style="{StaticResource NotchInputStyle}" Text="{Binding NewTimeInput, UpdateSourceTrigger=PropertyChanged}" ToolTip="Time HH:mm (blank = +30m)" Margin="0,0,4,0" />
+            <Button Grid.Column="2" Content="+15m" Style="{StaticResource NotchActionPillStyle}" Command="{Binding AddQuick15MinCommand}" Margin="0,0,3,0" />
+            <Button Grid.Column="3" Content="+1h" Style="{StaticResource NotchActionPillStyle}" Command="{Binding AddQuick1HourCommand}" Margin="0,0,3,0" />
+            <Button Grid.Column="4" Content="Add" Style="{StaticResource NotchActionPillStyle}" Command="{Binding AddCustomReminderCommand}" Margin="0,0,3,0" />
+            <Button Grid.Column="5" Content="Import .ics" Style="{StaticResource NotchActionPillStyle}"
+                    Command="{Binding DataContext.RequestImportIcsCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+          </Grid>
+
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Grid>
+              <TextBlock Text="No reminders or events yet — add a reminder or import a .ics file."
+                         FontSize="10.5"
+                         Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                         VerticalAlignment="Center"
+                         HorizontalAlignment="Center">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding HasItems}" Value="False">
+                        <Setter Property="Visibility" Value="Visible" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+
+              <ItemsControl ItemsSource="{Binding Items}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Margin="0,2">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <CheckBox Grid.Column="0" IsChecked="{Binding IsCompleted, Mode=OneWay}"
+                                Command="{Binding DataContext.CalendarModule.ToggleCompleteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                      <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="11" Foreground="{DynamicResource NotchTextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="2" Text="{Binding DueText}" FontSize="10" Foreground="{DynamicResource NotchAccentBrush}" VerticalAlignment="Center" Margin="6,0" />
+                      <Button Grid.Column="3" Content="+10m" Style="{StaticResource NotchActionPillStyle}"
+                              Command="{Binding DataContext.CalendarModule.Snooze10MinCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                              CommandParameter="{Binding}" Margin="0,0,3,0" />
+                      <Button Grid.Column="4" Style="{StaticResource NotchIconButtonStyle}" Content="&#xE74D;" ToolTip="Delete"
+                              Command="{Binding DataContext.CalendarModule.DeleteItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                              CommandParameter="{Binding}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Grid>
+          </ScrollViewer>
+
+          <DockPanel Grid.Row="2" Margin="0,3,0,0">
+            <TextBlock Text="{Binding DueAlertBanner}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource NotchAccentBrush}" Margin="0,0,10,0" />
+            <TextBlock Text="{Binding StatusMessage}" FontSize="10" Foreground="{DynamicResource NotchTextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <!-- 6. NOTES MODULE -->
+    <DataTemplate DataType="{x:Type modules:NotesModule}">
+      <Grid Margin="0,2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="155" />
+          <ColumnDefinition Width="8" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="7,6">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Button Grid.Row="0" Content="+ New Note" Style="{StaticResource NotchActionPillStyle}" Command="{Binding CreateNoteCommand}" Margin="0,0,0,5" />
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding Notes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Command="{Binding DataContext.NotesModule.SelectNoteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            CommandParameter="{Binding}" Focusable="False" Cursor="Hand" Margin="0,1">
+                      <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                          <Border x:Name="NotePill" Background="Transparent" CornerRadius="6" Padding="6,4">
+                            <StackPanel Orientation="Horizontal">
+                              <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE734;" FontSize="10"
+                                         Foreground="{DynamicResource NotchAccentBrush}" VerticalAlignment="Center" Margin="0,0,4,0"
+                                         Visibility="{Binding IsPinned, Converter={StaticResource BoolToVis}}" />
+                              <TextBlock Text="{Binding Title}" FontSize="10.5" Foreground="{DynamicResource NotchTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                          </Border>
+                          <ControlTemplate.Triggers>
+                            <DataTrigger Value="True">
+                              <DataTrigger.Binding>
+                                <MultiBinding Converter="{StaticResource EqualityToBool}">
+                                  <Binding />
+                                  <Binding Path="DataContext.NotesModule.SelectedNote" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                </MultiBinding>
+                              </DataTrigger.Binding>
+                              <Setter TargetName="NotePill" Property="Background" Value="{DynamicResource NotchAccentSoftBrush}" />
+                            </DataTrigger>
+                          </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                      </Button.Template>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+
+        <Border Grid.Column="2" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="8,6">
+          <Grid>
+            <TextBlock Text="No notes yet — click + New Note to start writing."
+                       FontSize="10.5"
+                       Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding HasNotes}" Value="False">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+
+            <Grid Visibility="{Binding HasNotes, Converter={StaticResource BoolToVis}}">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+
+              <Grid Grid.Row="0" Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0" Style="{StaticResource NotchInputStyle}" Text="{Binding SelectedNote.Title, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,4,0" />
+                <Button Grid.Column="1" Style="{StaticResource NotchIconButtonStyle}" Content="&#xE734;" ToolTip="Pin to Home" Command="{Binding TogglePinSelectedCommand}" />
+                <Button Grid.Column="2" Style="{StaticResource NotchIconButtonStyle}" Content="&#xE74D;" ToolTip="Delete Note" Command="{Binding DeleteSelectedNoteCommand}" />
+              </Grid>
+
+              <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="1.1*" />
+                  <ColumnDefinition Width="6" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <TextBox Grid.Column="0"
+                         Style="{StaticResource NotchInputStyle}"
+                         Text="{Binding SelectedNote.Body, UpdateSourceTrigger=PropertyChanged}"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         VerticalContentAlignment="Top"
+                         VerticalScrollBarVisibility="Auto" />
+
+                <Grid Grid.Column="2">
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                  </Grid.RowDefinitions>
+                  <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding SelectedNote.Checklist}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto" />
+                              <ColumnDefinition Width="*" />
+                              <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked}"
+                                      Command="{Binding DataContext.NotesModule.ToggleChecklistItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                      CommandParameter="{Binding}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                            <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="10" Foreground="{DynamicResource NotchTextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <Button Grid.Column="2" Style="{StaticResource NotchIconButtonStyle}" Content="&#xE711;"
+                                    Command="{Binding DataContext.NotesModule.RemoveChecklistItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                  <Grid Grid.Row="1" Margin="0,3,0,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" Style="{StaticResource NotchInputStyle}" Text="{Binding NewChecklistText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,3,0" />
+                    <Button Grid.Column="1" Content="+ Task" Style="{StaticResource NotchActionPillStyle}" Command="{Binding AddChecklistItemCommand}" />
+                  </Grid>
+                </Grid>
+              </Grid>
+
+              <TextBlock Grid.Row="2" Text="{Binding SaveStatusMessage}" FontSize="9.5" Foreground="{DynamicResource NotchAccentBrush}" />
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+    </DataTemplate>
+
+    <!-- 7. CLIPBOARD HISTORY MODULE -->
+    <DataTemplate DataType="{x:Type modules:ClipboardHistoryModule}">
+      <Border Margin="0,2" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="9,6">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <Grid Grid.Row="0" Margin="0,0,0,5">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBox Grid.Column="0"
+                     Style="{StaticResource NotchInputStyle}"
+                     Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="Search clipboard history"
+                     Margin="0,0,5,0" />
+
+            <Button Grid.Column="1" Content="All" Command="{Binding SetFilterCommand}" CommandParameter="{x:Static modules:ClipboardFilterKind.All}" Margin="0,0,3,0">
+              <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource NotchActionPillStyle}">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding ActiveFilter}" Value="{x:Static modules:ClipboardFilterKind.All}">
+                      <Setter Property="Background" Value="{DynamicResource NotchAccentSoftBrush}" />
+                      <Setter Property="BorderBrush" Value="{DynamicResource NotchAccentBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Button.Style>
+            </Button>
+            <Button Grid.Column="2" Content="Text" Command="{Binding SetFilterCommand}" CommandParameter="{x:Static modules:ClipboardFilterKind.Text}" Margin="0,0,3,0">
+              <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource NotchActionPillStyle}">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding ActiveFilter}" Value="{x:Static modules:ClipboardFilterKind.Text}">
+                      <Setter Property="Background" Value="{DynamicResource NotchAccentSoftBrush}" />
+                      <Setter Property="BorderBrush" Value="{DynamicResource NotchAccentBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Button.Style>
+            </Button>
+            <Button Grid.Column="3" Content="Images" Command="{Binding SetFilterCommand}" CommandParameter="{x:Static modules:ClipboardFilterKind.Images}" Margin="0,0,3,0">
+              <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource NotchActionPillStyle}">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding ActiveFilter}" Value="{x:Static modules:ClipboardFilterKind.Images}">
+                      <Setter Property="Background" Value="{DynamicResource NotchAccentSoftBrush}" />
+                      <Setter Property="BorderBrush" Value="{DynamicResource NotchAccentBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Button.Style>
+            </Button>
+            <Button Grid.Column="4" Content="Links" Command="{Binding SetFilterCommand}" CommandParameter="{x:Static modules:ClipboardFilterKind.Links}" Margin="0,0,5,0">
+              <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource NotchActionPillStyle}">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding ActiveFilter}" Value="{x:Static modules:ClipboardFilterKind.Links}">
+                      <Setter Property="Background" Value="{DynamicResource NotchAccentSoftBrush}" />
+                      <Setter Property="BorderBrush" Value="{DynamicResource NotchAccentBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Button.Style>
+            </Button>
+            <Button Grid.Column="5" Content="Clear All" Style="{StaticResource NotchActionPillStyle}"
+                    Command="{Binding ClearAllCommand}" />
+          </Grid>
+
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Grid>
+              <TextBlock Text="Clipboard history is empty — copy text, links, images, or files to store DPAPI-encrypted entries."
+                         FontSize="10.5"
+                         Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                         VerticalAlignment="Center"
+                         HorizontalAlignment="Center"
+                         TextWrapping="Wrap">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding HasFilteredItems}" Value="False">
+                        <Setter Property="Visibility" Value="Visible" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+
+              <ItemsControl ItemsSource="{Binding FilteredItems}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Background="{DynamicResource NotchSurfaceBrush}"
+                            BorderBrush="{DynamicResource NotchOutlineBrush}"
+                            BorderThickness="1"
+                            CornerRadius="7"
+                            Padding="7,4"
+                            Margin="0,0,0,4"
+                            Cursor="Hand"
+                            ToolTip="Drag out into another app, or use buttons to copy/pin"
+                            PreviewMouseLeftButtonDown="OnDragSourcePreviewMouseLeftButtonDown"
+                            PreviewMouseMove="OnClipboardDragPreviewMouseMove">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0" VerticalAlignment="Center" Margin="0,0,7,0">
+                          <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                     Text="{Binding KindGlyph}"
+                                     FontSize="12"
+                                     Foreground="{DynamicResource NotchAccentBrush}"
+                                     VerticalAlignment="Center" />
+                          <Image Width="26"
+                                 Height="22"
+                                 Stretch="UniformToFill"
+                                 Source="{Binding ImageBytes, Converter={StaticResource BytesToThumb}}"
+                                 Visibility="{Binding HasImage, Converter={StaticResource BoolToVis}}" />
+                        </Grid>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding PreviewText}"
+                                     FontSize="10.5"
+                                     Foreground="{DynamicResource NotchTextPrimaryBrush}"
+                                     TextTrimming="CharacterEllipsis" />
+                          <TextBlock FontSize="9" Foreground="{DynamicResource NotchTextSecondaryBrush}">
+                            <Run Text="{Binding KindLabel, Mode=OneWay}" />
+                            <Run Text=" · " />
+                            <Run Text="{Binding SourceProcessName, Mode=OneWay}" />
+                            <Run Text=" · " />
+                            <Run Text="{Binding TimeLabel, Mode=OneWay}" />
+                          </TextBlock>
+                        </StackPanel>
+
+                        <Button Grid.Column="2" Content="Copy" Style="{StaticResource NotchActionPillStyle}"
+                                Command="{Binding DataContext.ClipboardModule.CopyBackCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}" Margin="4,0,2,0" />
+                        <Button Grid.Column="3" Content="&#xE734;" ToolTip="Pin"
+                                Command="{Binding DataContext.ClipboardModule.TogglePinItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}">
+                          <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource NotchIconButtonStyle}">
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsPinned}" Value="True">
+                                  <Setter Property="Foreground" Value="{DynamicResource NotchAccentBrush}" />
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </Button.Style>
+                        </Button>
+                        <Button Grid.Column="4" Style="{StaticResource NotchIconButtonStyle}" Content="&#xE74D;" ToolTip="Delete"
+                                Command="{Binding DataContext.ClipboardModule.DeleteItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Grid>
+          </ScrollViewer>
+
+          <TextBlock Grid.Row="2" Text="{Binding StatusMessage}" FontSize="9.5" Foreground="{DynamicResource NotchAccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <!-- 8. FILE SHELF MODULE -->
+    <DataTemplate DataType="{x:Type modules:FileShelfModule}">
+      <Border Margin="0,2" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="9,6">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <Grid Grid.Row="0" Margin="0,0,0,5">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="120" />
+              <ColumnDefinition Width="95" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <ComboBox Grid.Column="0" ItemsSource="{Binding Shelves}" SelectedItem="{Binding SelectedShelf}"
+                      DisplayMemberPath="Name" FontSize="10.5" Margin="0,0,4,0" />
+            <TextBox Grid.Column="1" Style="{StaticResource NotchInputStyle}" Text="{Binding NewShelfName, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="New shelf name" Margin="0,0,3,0" />
+            <Button Grid.Column="2" Content="+ Shelf" Style="{StaticResource NotchActionPillStyle}" Command="{Binding CreateShelfCommand}" Margin="0,0,3,0" />
+            <Button Grid.Column="3" Style="{StaticResource NotchIconButtonStyle}" Content="&#xE74D;" ToolTip="Delete shelf" Command="{Binding DeleteSelectedShelfCommand}" Margin="0,0,6,0" />
+            <Button Grid.Column="4" Content="+ Files" Style="{StaticResource NotchActionPillStyle}"
+                    Command="{Binding DataContext.RequestAddShelfFilesCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+
+            <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center">
+              <TextBlock Text="Img:" FontSize="10" Foreground="{DynamicResource NotchTextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <ComboBox Width="70" ItemsSource="{Binding ImageFormats}" SelectedItem="{Binding SelectedTargetFormat}" FontSize="10" />
+            </StackPanel>
+          </Grid>
+
+          <Border Grid.Row="1"
+                  AllowDrop="True"
+                  DragOver="OnShelfDragOver"
+                  Drop="OnShelfDrop"
+                  Background="{DynamicResource NotchSurfaceBrush}"
+                  BorderBrush="{DynamicResource NotchOutlineBrush}"
+                  BorderThickness="1"
+                  CornerRadius="8"
+                  Padding="6,4">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <Grid>
+                <TextBlock Text="Drop files here or click + Files to park references (originals stay in place; drag back out anytime)."
+                           FontSize="10.5"
+                           Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Center"
+                           TextWrapping="Wrap">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectedShelf.HasItems}" Value="False">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+
+                <ItemsControl ItemsSource="{Binding SelectedShelf.Items}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Background="{DynamicResource NotchCardBrush}"
+                              BorderBrush="{DynamicResource NotchOutlineBrush}"
+                              BorderThickness="1"
+                              CornerRadius="6"
+                              Padding="7,4"
+                              Margin="0,0,0,3"
+                              Cursor="Hand"
+                              ToolTip="{Binding OriginalPath}"
+                              PreviewMouseLeftButtonDown="OnDragSourcePreviewMouseLeftButtonDown"
+                              PreviewMouseMove="OnShelfItemDragPreviewMouseMove">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                          </Grid.ColumnDefinitions>
+
+                          <TextBlock Grid.Column="0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE8A5;" FontSize="12"
+                                     Foreground="{DynamicResource NotchAccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+
+                          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding FileName}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource NotchTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding MetadataText}" FontSize="9" Foreground="{DynamicResource NotchTextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+
+                          <Button Grid.Column="2" Content="Convert" Style="{StaticResource NotchActionPillStyle}"
+                                  Visibility="{Binding IsImage, Converter={StaticResource BoolToVis}}"
+                                  Command="{Binding DataContext.ShelfModule.ConvertImageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  CommandParameter="{Binding}" Margin="4,0,3,0" />
+
+                          <Button Grid.Column="3" Style="{StaticResource NotchIconButtonStyle}" Content="&#xE711;" ToolTip="Remove reference"
+                                  Command="{Binding DataContext.ShelfModule.RemoveFileCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  CommandParameter="{Binding}" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Grid>
+            </ScrollViewer>
+          </Border>
+
+          <TextBlock Grid.Row="2" Text="{Binding StatusMessage}" FontSize="9.5" Foreground="{DynamicResource NotchAccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <!-- 9. LINKS MODULE -->
+    <DataTemplate DataType="{x:Type modules:LinksModule}">
+      <Grid Margin="0,2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="1.15*" />
+          <ColumnDefinition Width="8" />
+          <ColumnDefinition Width="1.25*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Web Search with Engine Chips -->
+        <Border Grid.Column="0" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="9,6">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="WEB SEARCH" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextSecondaryBrush}" Margin="0,0,0,4" />
+
+            <Grid Grid.Row="1" Margin="0,0,0,5">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBox Grid.Column="0" Style="{StaticResource NotchInputStyle}" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                       ToolTip="Type query and press Enter" Margin="0,0,4,0">
+                <TextBox.InputBindings>
+                  <KeyBinding Key="Return" Command="{Binding ExecuteWebSearchCommand}" />
+                </TextBox.InputBindings>
+              </TextBox>
+              <Button Grid.Column="1" Content="Search" Style="{StaticResource NotchActionPillStyle}" Command="{Binding ExecuteWebSearchCommand}" />
+            </Grid>
+
+            <ItemsControl Grid.Row="2" ItemsSource="{Binding Engines}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Command="{Binding DataContext.LinksModule.SelectEngineCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                          CommandParameter="{Binding}" Focusable="False" Cursor="Hand" Margin="0,0,4,4">
+                    <Button.Template>
+                      <ControlTemplate TargetType="Button">
+                        <Border x:Name="ChipBd" Background="{DynamicResource NotchSurfaceBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}"
+                                BorderThickness="1" CornerRadius="6" Padding="7,3">
+                          <TextBlock Text="{Binding Name}" FontSize="10" Foreground="{DynamicResource NotchTextPrimaryBrush}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <DataTrigger Value="True">
+                            <DataTrigger.Binding>
+                              <MultiBinding Converter="{StaticResource EqualityToBool}">
+                                <Binding />
+                                <Binding Path="DataContext.LinksModule.SelectedEngine" RelativeSource="{RelativeSource AncestorType=Window}" />
+                              </MultiBinding>
+                            </DataTrigger.Binding>
+                            <Setter TargetName="ChipBd" Property="Background" Value="{DynamicResource NotchAccentSoftBrush}" />
+                            <Setter TargetName="ChipBd" Property="BorderBrush" Value="{DynamicResource NotchAccentBrush}" />
+                          </DataTrigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Button.Template>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Grid.Row="3" Text="{Binding StatusMessage}" FontSize="9.5" Foreground="{DynamicResource NotchAccentBrush}" TextTrimming="CharacterEllipsis" />
+          </Grid>
+        </Border>
+
+        <!-- Saved Bookmarks -->
+        <Border Grid.Column="2" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="9,6">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,5">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="95" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBox Grid.Column="0" Style="{StaticResource NotchInputStyle}" Text="{Binding NewTitle, UpdateSourceTrigger=PropertyChanged}" ToolTip="Title" Margin="0,0,4,0" />
+              <TextBox Grid.Column="1" Style="{StaticResource NotchInputStyle}" Text="{Binding NewUrl, UpdateSourceTrigger=PropertyChanged}" ToolTip="https://..." Margin="0,0,4,0" />
+              <Button Grid.Column="2" Content="Save" Style="{StaticResource NotchActionPillStyle}" Command="{Binding AddLinkCommand}" />
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+              <Grid>
+                <TextBlock Text="No saved links yet — enter a URL above to bookmark it."
+                           FontSize="10.5"
+                           Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Center">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasLinks}" Value="False">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+
+                <ItemsControl ItemsSource="{Binding Links}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Margin="0,2">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Title}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource NotchTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding HostLabel}" FontSize="9" Foreground="{DynamicResource NotchTextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Open" Style="{StaticResource NotchActionPillStyle}"
+                                Command="{Binding DataContext.LinksModule.OpenLinkCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}" Margin="4,0,2,0" />
+                        <Button Grid.Column="2" Style="{StaticResource NotchIconButtonStyle}" Content="&#xE74D;" ToolTip="Delete link"
+                                Command="{Binding DataContext.LinksModule.DeleteLinkCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Grid>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+      </Grid>
+    </DataTemplate>
+
+    <!-- 10. SCREEN TIME MODULE -->
+    <DataTemplate DataType="{x:Type modules:ScreenTimeModule}">
+      <Grid Margin="0,2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="1.25*" />
+          <ColumnDefinition Width="8" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Today + Top Apps -->
+        <Border Grid.Column="0" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="9,6">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <DockPanel Grid.Row="0" Margin="0,0,0,4">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="TODAY: " FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextSecondaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding TodayTotalText}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource NotchAccentBrush}" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock Text="{Binding ActiveAppText}" FontSize="9.5" Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+              <Grid>
+                <TextBlock Text="No foreground app usage recorded yet today."
+                           FontSize="10.5"
+                           Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Center">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasTodayUsage}" Value="False">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+
+                <ItemsControl ItemsSource="{Binding TopApps}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Margin="0,2">
+                        <Border Background="{DynamicResource NotchAccentSoftBrush}" CornerRadius="4" RenderTransformOrigin="0,0.5">
+                          <Border.RenderTransform>
+                            <ScaleTransform ScaleX="{Binding ShareFraction}" ScaleY="1" />
+                          </Border.RenderTransform>
+                        </Border>
+                        <Grid Margin="5,2">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                          </Grid.ColumnDefinitions>
+                          <TextBlock Grid.Column="0" Text="{Binding ProcessName}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource NotchTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="1" Text="{Binding DurationText}" FontSize="10" Foreground="{DynamicResource NotchTextPrimaryBrush}" Margin="6,0" />
+                          <TextBlock Grid.Column="2" Text="{Binding ShareText}" FontSize="9.5" Foreground="{DynamicResource NotchTextSecondaryBrush}" />
+                        </Grid>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Grid>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+
+        <!-- 7-Day Bar Chart -->
+        <Border Grid.Column="2" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="9,6">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="LAST 7 DAYS (PROCESS DURATION ONLY)" FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextSecondaryBrush}" Margin="0,0,0,4" />
+
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding SevenDayBars}" VerticalAlignment="Bottom">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="7" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" ToolTip="{Binding DurationText}">
+                    <Border Width="14"
+                            Height="{Binding ScaledHeightPx}"
+                            CornerRadius="3,3,0,0"
+                            Background="{DynamicResource NotchAccentBrush}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom" />
+                    <TextBlock Text="{Binding DayLabel}" FontSize="8.5" Foreground="{DynamicResource NotchTextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,3,0,0" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Grid>
+        </Border>
+      </Grid>
+    </DataTemplate>
+
+    <!-- 11. WEATHER MODULE -->
+    <DataTemplate DataType="{x:Type modules:WeatherModule}">
+      <Border Margin="0,2" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="9,6">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+
+          <!-- Search + Unit + Refresh Bar -->
+          <Grid Grid.Row="0" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="165" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBox Grid.Column="0" Style="{StaticResource NotchInputStyle}" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="Enter town name (sent only to Open-Meteo geocoding)" Margin="0,0,4,0">
+              <TextBox.InputBindings>
+                <KeyBinding Key="Return" Command="{Binding SearchTownCommand}" />
+              </TextBox.InputBindings>
+            </TextBox>
+            <Button Grid.Column="1" Content="Search" Style="{StaticResource NotchActionPillStyle}" Command="{Binding SearchTownCommand}" Margin="0,0,4,0" />
+            <Button Grid.Column="2" Content="{Binding UnitToggleLabel}" Style="{StaticResource NotchActionPillStyle}" Command="{Binding ToggleTemperatureUnitCommand}" Margin="0,0,3,0" ToolTip="Toggle °C / °F" />
+            <Button Grid.Column="3" Style="{StaticResource NotchIconButtonStyle}" Content="&#xE72C;" ToolTip="Refresh forecast" Command="{Binding RefreshForecastCommand}" />
+
+            <TextBlock Grid.Column="5" Text="{Binding UpdatedLabelText}" FontSize="9.5" Foreground="{DynamicResource NotchTextSecondaryBrush}" VerticalAlignment="Center" />
+          </Grid>
+
+          <!-- Alternate Geocoding Matches -->
+          <ItemsControl Grid.Row="1" ItemsSource="{Binding Candidates}" Visibility="{Binding HasCandidates, Converter={StaticResource BoolToVis}}" Margin="0,0,0,3">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Content="{Binding DisplayName}" Style="{StaticResource NotchActionPillStyle}" FontSize="9" Padding="6,2" Margin="0,0,4,0"
+                        Command="{Binding DataContext.WeatherModule.SelectTownCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <!-- Empty / Error State or Live Forecast -->
+          <Grid Grid.Row="2">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+              <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding HasForecast}" Value="False">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </StackPanel.Style>
+              <TextBlock Text="Type a town above to fetch Open-Meteo weather (no IP or GPS location used)."
+                         FontSize="10.5" Foreground="{DynamicResource NotchTextSecondaryBrush}" HorizontalAlignment="Center" />
+              <TextBlock Text="{Binding StatusMessage}" FontSize="10" Foreground="{DynamicResource NotchAccentBrush}" HorizontalAlignment="Center" Margin="0,3,0,0" />
+            </StackPanel>
+
+            <Grid Visibility="{Binding HasForecast, Converter={StaticResource BoolToVis}}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.25*" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="1.25*" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+
+              <!-- Current Conditions -->
+              <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding TownDisplayName}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                <StackPanel Orientation="Horizontal" Margin="0,2">
+                  <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="{Binding ConditionGlyph}" FontSize="20"
+                             Foreground="{DynamicResource NotchAccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                  <TextBlock Text="{Binding CurrentTempText}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextPrimaryBrush}" VerticalAlignment="Center" />
+                  <StackPanel VerticalAlignment="Center" Margin="6,0,0,0">
+                    <TextBlock Text="{Binding ConditionText}" FontSize="10" Foreground="{DynamicResource NotchTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding FeelsLikeText}" FontSize="9" Foreground="{DynamicResource NotchTextSecondaryBrush}" />
+                  </StackPanel>
+                </StackPanel>
+                <TextBlock Text="{Binding DetailsLineText}" FontSize="9" Foreground="{DynamicResource NotchTextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding SunTimesText}" FontSize="9" Foreground="{DynamicResource NotchAccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+              </StackPanel>
+
+              <!-- Hourly Chart -->
+              <Border Grid.Column="2" Background="{DynamicResource NotchSurfaceBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="7" Padding="6,4">
+                <Grid>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                  </Grid.RowDefinitions>
+                  <TextBlock Grid.Row="0" Text="NEXT HOURS" FontSize="8" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextSecondaryBrush}" />
+                  <ItemsControl Grid.Row="1" ItemsSource="{Binding HourlyPoints}" VerticalAlignment="Bottom">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <UniformGrid Columns="8" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" ToolTip="{Binding TooltipText}">
+                          <TextBlock Text="{Binding TempLabel}" FontSize="8" Foreground="{DynamicResource NotchTextPrimaryBrush}" HorizontalAlignment="Center" />
+                          <Border Width="9" Height="{Binding ScaledHeightPx}" CornerRadius="2,2,0,0" Background="{DynamicResource NotchAccentBrush}" Margin="0,2" HorizontalAlignment="Center" />
+                          <TextBlock Text="{Binding HourLabel}" FontSize="8" Foreground="{DynamicResource NotchTextSecondaryBrush}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Grid>
+              </Border>
+
+              <!-- 5-Day Forecast -->
+              <Border Grid.Column="4" Background="{DynamicResource NotchSurfaceBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="7" Padding="6,4">
+                <ItemsControl ItemsSource="{Binding DailyForecasts}" VerticalAlignment="Center">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Margin="0,1">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="34" />
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding DayName}" FontSize="9.5" Foreground="{DynamicResource NotchTextPrimaryBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="{Binding Glyph}" FontSize="10"
+                                   Foreground="{DynamicResource NotchAccentBrush}" VerticalAlignment="Center" Margin="3,0" ToolTip="{Binding ConditionLabel}" />
+                        <TextBlock Grid.Column="2" HorizontalAlignment="Right" FontSize="9" Foreground="{DynamicResource NotchTextSecondaryBrush}">
+                          <Run Text="{Binding LowText, Mode=OneWay}" />
+                          <Run Text=" / " />
+                          <Run Text="{Binding HighText, Mode=OneWay}" Foreground="{DynamicResource NotchTextPrimaryBrush}" />
+                        </TextBlock>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+            </Grid>
+          </Grid>
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <!-- 12. CONVERTERS MODULE -->
+    <DataTemplate DataType="{x:Type modules:ConvertersModule}">
+      <Border Margin="0,2" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,7">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+
+          <DockPanel Grid.Row="0" Margin="0,0,0,7">
+            <StackPanel Orientation="Horizontal">
+              <Button Content="Offline Units" Command="{Binding SetModeCommand}" CommandParameter="{x:Static modules:ConverterTabMode.Units}" Margin="0,0,5,0">
+                <Button.Style>
+                  <Style TargetType="Button" BasedOn="{StaticResource NotchActionPillStyle}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding ActiveMode}" Value="{x:Static modules:ConverterTabMode.Units}">
+                        <Setter Property="Background" Value="{DynamicResource NotchAccentSoftBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource NotchAccentBrush}" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Button.Style>
+              </Button>
+              <Button Content="Currency (ECB)" Command="{Binding SetModeCommand}" CommandParameter="{x:Static modules:ConverterTabMode.Currency}">
+                <Button.Style>
+                  <Style TargetType="Button" BasedOn="{StaticResource NotchActionPillStyle}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding ActiveMode}" Value="{x:Static modules:ConverterTabMode.Currency}">
+                        <Setter Property="Background" Value="{DynamicResource NotchAccentSoftBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource NotchAccentBrush}" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Button.Style>
+              </Button>
+            </StackPanel>
+
+            <TextBlock Text="{Binding CurrencyAsOfLabel}" FontSize="9.5" Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                       HorizontalAlignment="Right" VerticalAlignment="Center"
+                       Visibility="{Binding IsCurrencyMode, Converter={StaticResource BoolToVis}}" />
+          </DockPanel>
+
+          <!-- Offline Units Panel -->
+          <Grid Grid.Row="1" Visibility="{Binding IsUnitsMode, Converter={StaticResource BoolToVis}}">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="105" />
+                <ColumnDefinition Width="80" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <ComboBox Grid.Column="0" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Name" FontSize="10.5" Margin="0,0,5,0" />
+              <TextBox Grid.Column="1" Style="{StaticResource NotchInputStyle}" Text="{Binding UnitInputText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,5,0" />
+              <ComboBox Grid.Column="2" ItemsSource="{Binding AvailableUnits}" SelectedItem="{Binding FromUnit}" DisplayMemberPath="DisplayName" FontSize="10.5" Margin="0,0,4,0" />
+              <Button Grid.Column="3" Style="{StaticResource NotchIconButtonStyle}" Content="&#xE8AB;" ToolTip="Swap units" Command="{Binding SwapUnitsCommand}" Margin="0,0,4,0" />
+              <ComboBox Grid.Column="4" ItemsSource="{Binding AvailableUnits}" SelectedItem="{Binding ToUnit}" DisplayMemberPath="DisplayName" FontSize="10.5" />
+            </Grid>
+
+            <Border Grid.Row="1" Background="{DynamicResource NotchSurfaceBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,8,0,0">
+              <TextBlock Text="{Binding UnitOutputText}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource NotchAccentBrush}" VerticalAlignment="Center" />
+            </Border>
+          </Grid>
+
+          <!-- Currency Panel -->
+          <Grid Grid.Row="1" Visibility="{Binding IsCurrencyMode, Converter={StaticResource BoolToVis}}">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="95" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBox Grid.Column="0" Style="{StaticResource NotchInputStyle}" Text="{Binding CurrencyInputText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,5,0" />
+              <ComboBox Grid.Column="1" ItemsSource="{Binding AvailableCurrencies}" SelectedItem="{Binding FromCurrency}" FontSize="11" Margin="0,0,4,0" />
+              <Button Grid.Column="2" Style="{StaticResource NotchIconButtonStyle}" Content="&#xE8AB;" ToolTip="Swap currencies" Command="{Binding SwapCurrenciesCommand}" Margin="0,0,4,0" />
+              <ComboBox Grid.Column="3" ItemsSource="{Binding AvailableCurrencies}" SelectedItem="{Binding ToCurrency}" FontSize="11" Margin="0,0,4,0" />
+              <Button Grid.Column="4" Style="{StaticResource NotchIconButtonStyle}" Content="&#xE72C;" ToolTip="Refresh ECB rates" Command="{Binding RefreshRatesCommand}" />
+            </Grid>
+
+            <Border Grid.Row="1" Background="{DynamicResource NotchSurfaceBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,8,0,4">
+              <TextBlock Text="{Binding CurrencyOutputText}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource NotchAccentBrush}" VerticalAlignment="Center" />
+            </Border>
+
+            <TextBlock Grid.Row="2" Text="{Binding CurrencyStateLabel}" FontSize="9.5" Foreground="{DynamicResource NotchTextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+          </Grid>
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <!-- 13. MEDIA MODULE -->
+    <DataTemplate DataType="{x:Type modules:MediaModule}">
+      <Border Margin="0,2" Background="{DynamicResource NotchCardBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,7">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="94" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+
+          <Border Grid.Column="0" Width="92" Height="92" Background="{DynamicResource NotchSurfaceBrush}" BorderBrush="{DynamicResource NotchOutlineBrush}" BorderThickness="1" CornerRadius="10" VerticalAlignment="Center" ClipToBounds="True">
+            <Grid>
+              <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE8D6;" FontSize="26"
+                         Foreground="{DynamicResource NotchTextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <Image Source="{Binding ThumbnailBytes, Converter={StaticResource BytesToThumb}}" Stretch="UniformToFill"
+                     Visibility="{Binding HasArtwork, Converter={StaticResource BoolToVis}}" />
+            </Grid>
+          </Border>
+
+          <Grid Grid.Column="2" VerticalAlignment="Center">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <DockPanel Grid.Row="0">
+              <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource NotchTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding SourceAppLabel}" FontSize="9.5" Foreground="{DynamicResource NotchAccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,0" />
+            </DockPanel>
+
+            <TextBlock Grid.Row="1" Text="{Binding Artist}" FontSize="11" Foreground="{DynamicResource NotchTextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,6" />
+
+            <!-- Progress Track -->
+            <StackPanel Grid.Row="2" Margin="0,0,0,6">
+              <Grid Height="4" Background="{DynamicResource NotchSurfaceBrush}" ClipToBounds="True">
+                <Rectangle Fill="{DynamicResource NotchAccentBrush}" RenderTransformOrigin="0,0.5">
+                  <Rectangle.RenderTransform>
+                    <ScaleTransform ScaleX="{Binding ProgressFraction}" ScaleY="1" />
+                  </Rectangle.RenderTransform>
+                </Rectangle>
+              </Grid>
+              <DockPanel Margin="0,2,0,0">
+                <TextBlock Text="{Binding PositionText}" FontSize="9" Foreground="{DynamicResource NotchTextSecondaryBrush}" />
+                <TextBlock Text="{Binding StateLabel}" FontSize="9" Foreground="{DynamicResource NotchTextSecondaryBrush}" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding DurationText}" FontSize="9" Foreground="{DynamicResource NotchTextSecondaryBrush}" HorizontalAlignment="Right" />
+              </DockPanel>
+            </StackPanel>
+
+            <!-- Transport Controls -->
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Left">
+              <Button Style="{StaticResource NotchActionPillStyle}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Content="&#xE892;"
+                      ToolTip="Previous track" Command="{Binding PreviousTrackCommand}" Padding="10,4" Margin="0,0,6,0" />
+              <Button Style="{StaticResource NotchActionPillStyle}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Content="{Binding PlayPauseGlyph}"
+                      ToolTip="Play / Pause" Command="{Binding TogglePlayPauseCommand}" Padding="14,4" Margin="0,0,6,0" />
+              <Button Style="{StaticResource NotchActionPillStyle}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Content="&#xE893;"
+                      ToolTip="Next track" Command="{Binding NextTrackCommand}" Padding="10,4" />
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid Background="{x:Null}"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Top">
+    <Grid x:Name="NotchHost"
+          HorizontalAlignment="Center"
+          VerticalAlignment="Top"
+          Width="{Binding HostCanvasWidth}"
+          Height="{Binding HostCanvasHeight}"
+          Background="{x:Null}"
+          MouseEnter="OnNotchMouseEnter"
+          MouseLeave="OnNotchMouseLeave">
+      <controls:NotchShape x:Name="NotchShadowSurface"
+                           HorizontalAlignment="Stretch"
+                           VerticalAlignment="Top"
+                           IsHitTestVisible="False"
+                           Margin="0,2,0,0"
+                           Width="{Binding HostCanvasWidth}"
+                           Height="{Binding HostCanvasHeight}"
+                           BodyWidth="{Binding BodyWidth, ElementName=NotchSurface}"
+                           BodyHeight="{Binding BodyHeight, ElementName=NotchSurface}"
+                           TopConcaveRadius="{Binding TopConcaveRadius, ElementName=NotchSurface}"
+                           BottomCornerRadius="{Binding BottomCornerRadius, ElementName=NotchSurface}"
+                           Fill="#38000000" />
+
+      <controls:NotchShape x:Name="NotchSurface"
+                           HorizontalAlignment="Stretch"
+                           VerticalAlignment="Top"
+                           Width="{Binding HostCanvasWidth}"
+                           Height="{Binding HostCanvasHeight}"
+                           BodyWidth="{Binding CollapsedWidth, Mode=OneTime}"
+                           BodyHeight="{Binding CollapsedHeight, Mode=OneTime}"
+                           TopConcaveRadius="10"
+                           BottomCornerRadius="14"
+                           Fill="{DynamicResource NotchBackgroundBrush}"
+                           Stroke="{DynamicResource NotchOutlineBrush}"
+                           StrokeThickness="{DynamicResource NotchOutlineThickness}"
+                           GeometryUpdated="OnNotchGeometryUpdated" />
+
+      <Grid x:Name="NotchContentContainer"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Top"
+            Width="{Binding HostCanvasWidth}"
+            Height="{Binding HostCanvasHeight}">
+        <!-- Collapsed Pill Content -->
+        <Grid x:Name="CollapsedPanel"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Top"
+              Width="{Binding CollapsedWidth}"
+              Height="{Binding CollapsedHeight}"
+              Background="Transparent"
+              Cursor="Hand"
+              MouseLeftButtonUp="OnCollapsedPillClick">
+          <Grid Margin="14,0">
+            <Grid.Style>
+              <Style TargetType="Grid">
+                <Setter Property="Visibility" Value="Visible" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsLiveActivityVisible}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Grid.Style>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Ellipse Grid.Column="0"
+                     Width="7"
+                     Height="7"
+                     VerticalAlignment="Center"
+                     Margin="0,0,7,0">
+              <Ellipse.Style>
+                <Style TargetType="Ellipse">
+                  <Setter Property="Fill" Value="{DynamicResource NotchActiveDotBrush}" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsMonitoringPaused}" Value="True">
+                      <Setter Property="Fill" Value="{DynamicResource NotchPausedDotBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Ellipse.Style>
+            </Ellipse>
+
+            <TextBlock Grid.Column="1"
+                       Text="{Binding CollapsedLeftLabel}"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       TextTrimming="CharacterEllipsis"
+                       Foreground="{DynamicResource NotchTextPrimaryBrush}"
+                       VerticalAlignment="Center"
+                       Margin="0,0,6,0" />
+
+            <TextBlock Grid.Column="2"
+                       Text="{Binding StatusBadgeText}"
+                       FontSize="11.5"
+                       FontWeight="Medium"
+                       Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                       VerticalAlignment="Center" />
+          </Grid>
+
+          <!-- Queued 3-Second Live Activity Toast Layer -->
+          <Grid Margin="12,0"
+                Visibility="{Binding IsLiveActivityVisible, Converter={StaticResource BoolToVis}}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0"
+                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                       Text="{Binding LiveActivityGlyph}"
+                       FontSize="12"
+                       Foreground="{DynamicResource NotchAccentBrush}"
+                       VerticalAlignment="Center"
+                       Margin="0,0,7,0" />
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{Binding LiveActivityTitle}"
+                         FontSize="10.5"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource NotchTextPrimaryBrush}"
+                         TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding LiveActivitySubtitle}"
+                         FontSize="8.5"
+                         Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                         TextTrimming="CharacterEllipsis"
+                         Visibility="{Binding HasLiveActivitySubtitle, Converter={StaticResource BoolToVis}}" />
+            </StackPanel>
+          </Grid>
+
+          <!-- Live mini media progress indicator while playing -->
+          <Rectangle Height="2"
+                     VerticalAlignment="Bottom"
+                     Margin="16,0,16,2"
+                     Fill="{DynamicResource NotchAccentBrush}"
+                     Visibility="{Binding ShowCollapsedMediaProgress, Converter={StaticResource BoolToVis}}"
+                     RenderTransformOrigin="0,0.5">
+            <Rectangle.RenderTransform>
+              <ScaleTransform ScaleX="{Binding CollapsedMediaProgressFraction}" ScaleY="1" />
+            </Rectangle.RenderTransform>
+          </Rectangle>
+        </Grid>
+
+        <!-- Expanded Notch Workspace -->
+        <Grid x:Name="ExpandedPanel"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Top"
+              Width="{Binding ExpandedWidth}"
+              Height="{Binding ExpandedHeight}"
+              Visibility="Collapsed"
+              Opacity="0"
+              IsHitTestVisible="False">
+          <Grid Margin="18,8,18,10">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Top Header Bar -->
+            <Grid Grid.Row="0" Margin="0,0,0,4">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+
+              <StackPanel Grid.Column="0"
+                          Orientation="Horizontal"
+                          VerticalAlignment="Center">
+                <Ellipse Width="7"
+                         Height="7"
+                         VerticalAlignment="Center"
+                         Margin="0,0,8,0">
+                  <Ellipse.Style>
+                    <Style TargetType="Ellipse">
+                      <Setter Property="Fill" Value="{DynamicResource NotchActiveDotBrush}" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsMonitoringPaused}" Value="True">
+                          <Setter Property="Fill" Value="{DynamicResource NotchPausedDotBrush}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Ellipse.Style>
+                </Ellipse>
+
+                <TextBlock Text="DeskDot"
+                           FontSize="12.5"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource NotchTextPrimaryBrush}"
+                           VerticalAlignment="Center" />
+
+                <TextBlock Text="·"
+                           FontSize="12"
+                           Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                           Margin="6,0"
+                           VerticalAlignment="Center" />
+
+                <TextBlock Text="{Binding SelectedModule.DisplayName}"
+                           FontSize="12"
+                           Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                           VerticalAlignment="Center" />
+              </StackPanel>
+
+              <StackPanel Grid.Column="1"
+                          Orientation="Horizontal"
+                          VerticalAlignment="Center">
+                <Border Background="{DynamicResource NotchAccentSoftBrush}"
+                        BorderBrush="{DynamicResource NotchAccentBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="6,2"
+                        Margin="0,0,6,0"
+                        Visibility="{Binding IsLiveActivityVisible, Converter={StaticResource BoolToVis}}">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                               Text="{Binding LiveActivityGlyph}"
+                               FontSize="10"
+                               Foreground="{DynamicResource NotchAccentBrush}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,4,0" />
+                    <TextBlock Text="{Binding LiveActivityTitle}"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource NotchTextPrimaryBrush}"
+                               MaxWidth="160"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                  </StackPanel>
+                </Border>
+                <Button Style="{StaticResource NotchIconButtonStyle}"
+                        Content="{Binding PauseButtonGlyph}"
+                        ToolTip="{Binding PauseButtonTooltip}"
+                        Command="{Binding TogglePauseCommand}"
+                        Margin="0,0,2,0" />
+                <Button Style="{StaticResource NotchIconButtonStyle}"
+                        Content="&#xE713;"
+                        ToolTip="Settings"
+                        Command="{Binding OpenSettingsCommand}"
+                        Margin="0,0,2,0" />
+                <Button Style="{StaticResource NotchIconButtonStyle}"
+                        Content="&#xE70E;"
+                        ToolTip="Collapse (Esc)"
+                        Command="{Binding CollapseCommand}" />
+              </StackPanel>
+            </Grid>
+
+            <!-- Active Module Surface -->
+            <ContentControl Grid.Row="1"
+                            Content="{Binding SelectedModule}"
+                            Focusable="False" />
+
+            <!-- Bottom Module Dock -->
+            <Border Grid.Row="2"
+                    Background="{DynamicResource NotchSurfaceBrush}"
+                    BorderBrush="{DynamicResource NotchOutlineBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="6,4"
+                    Margin="0,5,0,0">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <ScrollViewer Grid.Column="0"
+                              HorizontalScrollBarVisibility="Hidden"
+                              VerticalScrollBarVisibility="Disabled"
+                              PreviewMouseWheel="OnDockScrollMouseWheel">
+                  <ItemsControl ItemsSource="{Binding Modules}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="{x:Type modules:IModule}">
+                        <Button Command="{Binding DataContext.SelectModuleCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}"
+                                Focusable="False"
+                                Cursor="Hand"
+                                Margin="0,0,4,0">
+                          <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                              <Border x:Name="DockPill"
+                                      CornerRadius="7"
+                                      Padding="8,4"
+                                      Background="Transparent">
+                                <StackPanel Orientation="Horizontal">
+                                  <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                             FontSize="12"
+                                             Text="{Binding IconGlyph}"
+                                             Foreground="{DynamicResource NotchAccentBrush}"
+                                             VerticalAlignment="Center"
+                                             Margin="0,0,5,0" />
+                                  <TextBlock Text="{Binding DisplayName}"
+                                             FontSize="11"
+                                             FontWeight="SemiBold"
+                                             Foreground="{DynamicResource NotchTextPrimaryBrush}"
+                                             VerticalAlignment="Center" />
+                                </StackPanel>
+                              </Border>
+                              <ControlTemplate.Triggers>
+                                <DataTrigger Value="True">
+                                  <DataTrigger.Binding>
+                                    <MultiBinding Converter="{StaticResource EqualityToBool}">
+                                      <Binding />
+                                      <Binding Path="DataContext.SelectedModule" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                    </MultiBinding>
+                                  </DataTrigger.Binding>
+                                  <Setter TargetName="DockPill" Property="Background" Value="{DynamicResource NotchAccentSoftBrush}" />
+                                </DataTrigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                  <Setter TargetName="DockPill" Property="Background" Value="{DynamicResource NotchHoverBrush}" />
+                                </Trigger>
+                              </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                          </Button.Template>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+
+                <Button Grid.Column="1"
+                        Command="{Binding OpenSettingsCommand}"
+                        Focusable="False"
+                        Cursor="Hand"
+                        ToolTip="Open Settings">
+                  <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                      <Border x:Name="SettingsDockBtn"
+                              CornerRadius="7"
+                              Padding="8,4"
+                              Background="Transparent">
+                        <StackPanel Orientation="Horizontal">
+                          <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                     FontSize="12"
+                                     Text="&#xE713;"
+                                     Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                                     VerticalAlignment="Center"
+                                     Margin="0,0,5,0" />
+                          <TextBlock Text="Settings"
+                                     FontSize="11"
+                                     Foreground="{DynamicResource NotchTextSecondaryBrush}"
+                                     VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter TargetName="SettingsDockBtn" Property="Background" Value="{DynamicResource NotchHoverBrush}" />
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Button.Template>
+                </Button>
+              </Grid>
+            </Border>
+          </Grid>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>
